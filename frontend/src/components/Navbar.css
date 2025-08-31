@@ -1,0 +1,44 @@
+
+
+.navbar-gradient:hover {
+    transform: scale(1.05);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.nav-link{
+    color:white;
+}
+/* Hover animation for nav links */
+.nav-link-animated {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.nav-link-animated::after {
+    content: "";
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: orange;
+    transition: width 0.3s;
+}
+
+.nav-link-animated:hover::after {
+    width: 100%;
+}
+
+.nav-link-animated:hover {
+    color: #e0f7e0 !important;
+    transform: translateY(-2px);
+}
+
+/* Button hover animation */
+.btn-animated {
+    transition: all 0.3s ease;
+}
+
+.btn-animated:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}

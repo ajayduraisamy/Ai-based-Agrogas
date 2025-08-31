@@ -1,0 +1,228 @@
+
+
+.manage-buyers-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.section-header h2 {
+    color: #2c3e50;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.section-header p {
+    color: #7f8c8d;
+    margin-bottom: 0;
+}
+
+.loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.no-buyers {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.no-buyers-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.table-container {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.buyers-table {
+    margin-bottom: 0;
+}
+
+.buyers-table thead th {
+    background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    color: white;
+    border: none;
+    padding: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+.buyers-table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-color: #f1f2f6;
+    transition: all 0.3s ease;
+}
+
+.buyer-row {
+    transition: all 0.3s ease;
+}
+
+.buyer-row:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.buyer-id {
+    font-weight: 600;
+    color: #3498db;
+}
+
+.buyer-name {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.buyer-email {
+    color: #7f8c8d;
+}
+
+.buyer-phone {
+    color: #2c3e50;
+}
+
+.view-btn,
+.edit-btn {
+    transition: all 0.3s ease;
+    border-width: 2px;
+    font-weight: 500;
+}
+
+.view-btn:hover {
+    background-color: #3498db;
+    border-color: #3498db;
+    transform: translateY(-2px);
+}
+
+.edit-btn:hover {
+    background-color: #95a5a6;
+    border-color: #95a5a6;
+    transform: translateY(-2px);
+}
+
+/* Footer Styles */
+.buyers-footer {
+    margin-top: auto;
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: white;
+    padding: 2rem 0 1rem;
+}
+
+.footer-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.footer-section {
+    flex: 1;
+    min-width: 200px;
+    margin-bottom: 1rem;
+}
+
+.footer-section h5 {
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #3498db;
+}
+
+.footer-section ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.footer-section ul li {
+    margin-bottom: 0.5rem;
+}
+
+.footer-section ul li a {
+    color: #ecf0f1;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-section ul li a:hover {
+    color: #3498db;
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: #bdc3c7;
+    font-size: 0.9rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+    }
+
+    .buyers-table thead {
+        display: none;
+    }
+
+    .buyers-table tbody tr {
+        display: block;
+        margin-bottom: 1rem;
+        border: 1px solid #f1f2f6;
+        border-radius: 10px;
+    }
+
+    .buyers-table tbody td {
+        display: block;
+        text-align: right;
+        padding: 0.75rem;
+        position: relative;
+        border: none;
+        border-bottom: 1px solid #f1f2f6;
+    }
+
+    .buyers-table tbody td:last-child {
+        border-bottom: none;
+    }
+
+    .buyers-table tbody td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        color: #7f8c8d;
+    }
+
+    .buyer-actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+}
