@@ -41,31 +41,40 @@ export default function BuyerDashboard() {
     }
   };
 
-  const handleOrder = async (crop) => {
-    try {
-      if (!user || !user.id) {
-        alert("Please login to place an order");
-        navigate("/login");
-        return;
-      }
-
-      const orderData = {
-        buyer_id: user.id,
-        farmer_id: crop.farmer_id,
-        crop_id: crop.id,
-        quantity: 1
-      };
-
-      console.log("Placing order with data:", orderData);
-
-      const res = await API.post("/buyers/order", orderData);
-      alert(res.data.message || "Order placed successfully!");
-      fetchCrops();
-    } catch (err) {
-      console.error("Error placing order:", err);
-      alert("Failed to place order. Please try again.");
+ const handleOrder = async (crop) => {
+  try {
+    if (!user || !user.id) {
+      alert("Please login to place an order");
+      navigate("/login");
+      return;
     }
-  };
+
+    // Show confirmation dialog
+    const confirmOrder = window.confirm(
+      `Are you sure you want to buy 1 unit of ${crop.crop_type} for ${crop.cost}?`
+    );
+    if (!confirmOrder) return;
+
+    const orderData = {
+      buyer_id: user.id,
+      farmer_id: crop.farmer_id,
+      crop_id: crop.id,
+      quantity: 1,
+    };
+
+    console.log("Placing order with data:", orderData);
+
+    const res = await API.post("/buyers/order", orderData, {
+      headers: { "Content-Type": "application/json" }
+    });
+    alert(res.data.message || "Order placed successfully!");
+    fetchCrops();
+  } catch (err) {
+    console.error("Error placing order:", err);
+    alert("Failed to place order. Please try again.");
+  }
+};
+
 
   return (
     <div className="d-flex flex-column min-vh-100">
@@ -105,6 +114,10 @@ export default function BuyerDashboard() {
                     <h5 className="card-title text-success">{crop.crop_type}</h5>
 
                     <div className="crop-details mb-3">
+                       <div className="d-flex justify-content-between mb-2">
+                        <span className="text-muted">Cost:</span>
+                        <span className="fw-semibold">{crop.cost}</span>
+                      </div>
                       <div className="d-flex justify-content-between mb-2">
                         <span className="text-muted">Type:</span>
                         <span className="fw-semibold">{crop.crop_type}</span>

@@ -173,6 +173,9 @@ def add_farmer():
     address = data.get('address')
     humidity = data.get('humidity')
     image = request.files.get('image')
+    cost = data.get('cost')
+    print("Received cost:", cost)
+
 
     image_path = None
     if image:
@@ -184,9 +187,9 @@ def add_farmer():
     cursor = conn.cursor()
     cursor.execute("""
         INSERT INTO crops 
-        (name, farmer_id, crop_type, quantity, moisture_content, water_level, phone_number, address, humidity, image) 
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-    """, (name, farmer_id, crop_type, quantity, moisture_content, water_level, phone_number, address, humidity, image_path))
+        (name, farmer_id, crop_type, quantity, moisture_content, water_level, phone_number, address, humidity, image, cost) 
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+    """, (name, farmer_id, crop_type, quantity, moisture_content, water_level, phone_number, address, humidity, image_path, cost))
     conn.commit()
     cursor.close()
     conn.close()
@@ -374,24 +377,106 @@ def get_crops():
     return jsonify(crops)
 
 # 🔹 Place Order
+
 @app.route('/buyers/order', methods=['POST'])
 def place_order():
-    data = request.json
-    buyer_id = data['buyer_id']
-    farmer_id = data['farmer_id']
-    crop_id = data['crop_id']
-    quantity = data['quantity']
+    try:
+        data = request.json
+        if not data:
+            return jsonify({"error": "No JSON data received"}), 400
 
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("""INSERT INTO orders (buyer_id, farmer_id, crop_id, quantity, status) 
-                      VALUES (%s, %s, %s, %s, %s)""",
-                   (buyer_id, farmer_id, crop_id, quantity, "pending"))
-    conn.commit()
-    cursor.close()
-    conn.close()
+        buyer_id = int(data['buyer_id'])
+        farmer_id = int(data['farmer_id'])
+        crop_id = int(data['crop_id'])
+        quantity = int(data['quantity'])
 
-    return jsonify({"message": "Order placed successfully!"})
+  
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)  
+
+
+        cursor.execute("""
+            INSERT INTO orders (buyer_id, farmer_id, crop_id, quantity, status) 
+            VALUES (%s, %s, %s, %s, %s)
+        """, (buyer_id, farmer_id, crop_id, quantity, "pending"))
+        conn.commit()
+
+        
+        cursor.execute("SELECT name, email FROM users WHERE id=%s", (buyer_id,))
+        buyer = cursor.fetchone()
+
+        cursor.execute("SELECT name, email FROM users WHERE id=%s", (farmer_id,))
+        farmer = cursor.fetchone()
+
+        cursor.execute("SELECT crop_type, cost FROM crops WHERE id=%s", (crop_id,))
+        crop = cursor.fetchone()
+
+        cursor.close()
+        conn.close()
+
+        
+        try:
+            send_order_emails(buyer, farmer, crop, quantity)
+        except Exception as e:
+            print("Email sending failed:", e)
+
+        return jsonify({"message": "Order placed successfully!"})
+
+    except Exception as e:
+        print("Error in /buyers/order:", e)
+        return jsonify({"error": str(e)}), 500
+
+
+def send_order_emails(buyer, farmer, crop, quantity):
+    EMAIL_USER = os.getenv("Email")
+    EMAIL_PASS = os.getenv("Password")
+
+    # Buyer email
+    subject_buyer = f"Order Confirmation for {crop['crop_type']}"
+    body_buyer = f"""
+Hi {buyer['name']},
+
+Your order for {quantity} unit(s) of {crop['crop_type']} has been placed successfully.
+Total Cost: {crop['cost'] * quantity}
+
+The farmer ({farmer['name']}) will contact you soon.
+
+Thank you for shopping with us!
+"""
+
+    # Farmer email
+    subject_farmer = f"New Order Received for {crop['crop_type']}"
+    body_farmer = f"""
+Hi {farmer['name']},
+
+You have received a new order from {buyer['name']} for {quantity} unit(s) of {crop['crop_type']}.
+Total Cost: {crop['cost'] * quantity}
+
+Please contact the buyer to fulfill the order.
+
+Thank you!
+"""
+
+    # Send both emails
+    for recipient_email, subject, body in [
+        (buyer['email'], subject_buyer, body_buyer),
+        (farmer['email'], subject_farmer, body_farmer)
+    ]:
+        msg = MIMEMultipart()
+        msg['From'] = EMAIL_USER
+        msg['To'] = recipient_email
+        msg['Subject'] = subject
+        msg.attach(MIMEText(body, 'plain'))
+
+        try:
+            server = smtplib.SMTP('smtp.gmail.com', 587)
+            server.starttls()
+            server.login(EMAIL_USER, EMAIL_PASS)
+            server.send_message(msg)
+            server.quit()
+            print(f"Email sent to {recipient_email}")
+        except Exception as e:
+            print(f"Failed to send email to {recipient_email}: {e}")
 
 
 
@@ -568,7 +653,7 @@ def predict():
 
     file = request.files["image"]
 
-    # ✅ Extract farmer info from JWT
+    
     token = request.headers.get("Authorization", "").replace("Bearer ", "")
     if not token:
         return jsonify({"error": "Unauthorized"}), 401
@@ -576,9 +661,9 @@ def predict():
     try:
         decoded = jwt.decode(token, app.config["SECRET_KEY"], algorithms=["HS256"])
            
-        farmer_id = decoded.get("user_id")            # user id from users table
-        number = decoded.get("number", "0000") # fallback if not in token
-        address = decoded.get("address", "Unknown")  # fallback if not in token
+        farmer_id = decoded.get("user_id")           
+        number = decoded.get("number", "0000") 
+        address = decoded.get("address", "Unknown")  
         print("Decoded JWT:", decoded)
         print("Farmer ID:", farmer_id)
         print("Phone Number:", number)
@@ -600,14 +685,15 @@ def predict():
         class_idx = np.argmax(preds, axis=1)[0]
         class_name = class_labels[class_idx]
         confidence = float(preds[0][class_idx] * 100)
+        cost = random.randint(100, 1000)  
 
-        # ✅ Insert into DB (linked with users table farmer_id)
+       
         conn = get_db_connection()
         cursor = conn.cursor()
         sql = """INSERT INTO crops 
                  (name, farmer_id, crop_type, quantity, 
-                  moisture_content, water_level, image, phone_number, address, humidity) 
-                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"""
+                  moisture_content, water_level, image, phone_number, address, humidity, cost) 
+                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"""
         values = (
             "ML_Predicted",              
             farmer_id,                  
@@ -618,7 +704,9 @@ def predict():
             filename,                   
             number,                      
             address,                    
-            random.randint(5, 90)       
+            random.randint(5, 90) ,
+            cost
+                 
         )
         cursor.execute(sql, values)
         conn.commit()

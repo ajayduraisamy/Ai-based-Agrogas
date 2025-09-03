@@ -106,6 +106,10 @@ export default function FarmerListCrop() {
                     
                     <div className="crop-details">
                       <div className="d-flex justify-content-between py-2 border-bottom">
+                        <span><FaWeight className="me-2 text-secondary" />Cost</span>
+                        <span className="fw-semibold">{crop.cost}</span>
+                      </div>
+                      <div className="d-flex justify-content-between py-2 border-bottom">
                         <span><FaWeight className="me-2 text-secondary" />Quantity</span>
                         <span className="fw-semibold">{crop.quantity} kg</span>
                       </div>

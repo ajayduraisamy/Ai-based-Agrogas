@@ -1,5 +1,4 @@
-// src/pages/farmer/AddCrop.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import Navbar from "../../components/Navbar";
@@ -15,15 +14,43 @@ export default function AddCrop() {
     address: "",
     humidity: "",
     image: null,
+    cost: "", 
   });
 
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  
+  const majorCrops = [
+    { name: "Wheat", price: 50 },
+    { name: "Rice", price: 90 },
+    { name: "Maize", price: 125 },
+    { name: "Barley", price: 118 },
+    { name: "Soybean", price: 40 },
+    { name: "Cotton", price: 135 },
+    { name: "Sugarcane", price: 190 },
+    { name: "Potato", price: 70 },
+    { name: "Tomato", price: 85 },
+    { name: "Onion", price: 70 },
+  ];
+
   const handleChange = (e) => {
     const { name, value, files } = e.target;
+
     if (name === "image") {
       setFormData({ ...formData, image: files[0] });
+    } else if (name === "crop_type") {
+      const selectedCrop = majorCrops.find((c) => c.name === value);
+      setFormData({
+        ...formData,
+        crop_type: value,
+        cost: selectedCrop ? selectedCrop.price * (formData.quantity || 1) : "",
+      });
+    } else if (name === "quantity") {
+      const quantity = value;
+      const selectedCrop = majorCrops.find((c) => c.name === formData.crop_type);
+      const cost = selectedCrop ? selectedCrop.price * quantity : "";
+      setFormData({ ...formData, quantity, cost });
     } else {
       setFormData({ ...formData, [name]: value });
     }
@@ -34,9 +61,14 @@ export default function AddCrop() {
     setLoading(true);
 
     const data = new FormData();
+    console.log("Form Data:", formData);
     Object.keys(formData).forEach((key) => {
-      if (formData[key]) data.append(key, formData[key]);
-    });
+  // append everything except null or undefined
+  if (formData[key] !== null && formData[key] !== undefined) {
+    data.append(key, formData[key]);
+  }
+});
+
 
     try {
       const token = localStorage.getItem("token");
@@ -61,7 +93,8 @@ export default function AddCrop() {
       <Navbar />
       <div className="container mt-5">
         <div className="card shadow-lg p-4">
-          <h2 className="mb-4 text-center text-success">Add New Crop</h2> <hr></hr>
+          <h2 className="mb-4 text-center text-success">Add New Crop</h2> 
+          <hr />
           <form onSubmit={handleSubmit} encType="multipart/form-data">
             <div className="row g-3">
               {/* Farmer Name */}
@@ -90,17 +123,23 @@ export default function AddCrop() {
                 />
               </div>
 
-              {/* Crop Type */}
+              {/* Crop Type Dropdown */}
               <div className="col-md-6">
                 <label className="form-label">Crop Type</label>
-                <input
-                  type="text"
+                <select
                   className="form-control"
                   name="crop_type"
                   value={formData.crop_type}
                   onChange={handleChange}
                   required
-                />
+                >
+                  <option value="">Select Crop</option>
+                  {majorCrops.map((crop) => (
+                    <option key={crop.name} value={crop.name}>
+                      {crop.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Quantity */}
@@ -111,6 +150,19 @@ export default function AddCrop() {
                   className="form-control"
                   name="quantity"
                   value={formData.quantity}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              {/* Cost */}
+              <div className="col-md-6">
+                <label className="form-label">Total Price</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  name="cost"
+                  value={formData.cost}
                   onChange={handleChange}
                   required
                 />
@@ -169,7 +221,7 @@ export default function AddCrop() {
               </div>
 
               {/* Image */}
-              <div className="col-12">
+              <div className="col-md-6">
                 <label className="form-label">Crop Image</label>
                 <input
                   type="file"
