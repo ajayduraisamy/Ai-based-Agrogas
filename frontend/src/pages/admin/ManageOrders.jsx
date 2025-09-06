@@ -101,9 +101,9 @@ export default function ManageOrders() {
                   <thead className="bg-success text-white">
                     <tr>
                       <th className="ps-4 py-3 fw-semibold bg-primary text-white">ID</th>
-                      <th className="py-3 fw-semibold bg-primary text-white">Buyer ID</th>
-                      <th className="py-3 fw-semibold bg-primary text-white">Farmer ID</th>
-                      <th className="py-3 fw-semibold bg-primary text-white">Crop ID</th>
+                      <th className="py-3 fw-semibold bg-primary text-white">Buyer Name</th>
+                      <th className="py-3 fw-semibold bg-primary text-white">Farmer Name</th>
+                      <th className="py-3 fw-semibold bg-primary text-white">Crop Name</th>
                       <th className="py-3 fw-semibold bg-primary text-white">Quantity</th>
                       <th className="py-3 fw-semibold bg-primary text-white">Status</th>
                       <th className="pe-4 py-3 fw-semibold text-center bg-primary text-white">Actions</th>
@@ -113,9 +113,9 @@ export default function ManageOrders() {
                     {orders.map((order) => (
                       <tr key={order.id} className="border-bottom">
                         <td className="ps-4 py-3 fw-semibold text-primary">{order.id}</td>
-                        <td className="py-3">{order.buyer_id}</td>
-                        <td className="py-3">{order.farmer_id}</td>
-                        <td className="py-3">{order.crop_id}</td>
+                        <td className="py-3">{order.buyer_name}</td>
+                        <td className="py-3">{order.farmer_name}</td>
+                        <td className="py-3">{order.crop_type}</td>
                         <td className="py-3 fw-semibold">{order.quantity}</td>
                         <td className="py-3">
                           <span className={`badge bg-${getStatusBadge(order.status)} rounded-pill px-3 py-2`}>

@@ -581,16 +581,48 @@ def admin_delete_buyer(id):
 
 # ----------------- ORDER MANAGEMENT -----------------
 @app.route("/admin/orders", methods=["GET"])
-
 def get_all_orders():
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM orders")
+
+    query = """
+    SELECT 
+        orders.id,
+        orders.quantity,
+        orders.status,
+        orders.created_at,
+        
+        buyer.id AS buyer_id,
+        buyer.name AS buyer_name,
+        buyer.email AS buyer_email,
+        
+        farmer.id AS farmer_id,
+        farmer.name AS farmer_name,
+        farmer.email AS farmer_email,
+        
+        crop.id AS crop_id,
+        crop.name AS crop_name,
+        crop.crop_type,
+        crop.quantity AS crop_quantity,
+        crop.moisture_content,
+        crop.water_level,
+        crop.image,
+        crop.phone_number,
+        crop.address,
+        crop.humidity,
+        crop.cost
+    FROM orders
+    JOIN users AS buyer ON orders.buyer_id = buyer.id
+    JOIN users AS farmer ON orders.farmer_id = farmer.id
+    JOIN crops AS crop ON orders.crop_id = crop.id
+    """
+
+    cursor.execute(query)
     orders = cursor.fetchall()
+
     cursor.close()
     conn.close()
     return jsonify(orders)
-
 
 @app.route("/admin/orders/<int:id>", methods=["PUT"])
 

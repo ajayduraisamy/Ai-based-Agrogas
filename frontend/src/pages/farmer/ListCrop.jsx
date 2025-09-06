@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import API from "../../services/api";
 import Navbar from "../../components/Navbar";
-import { FaEdit, FaTrash, FaPlusCircle, FaSeedling, FaTint, FaWeight, FaImage } from "react-icons/fa";
+import { FaEdit, FaTrash, FaPlusCircle, FaSeedling, FaTint, FaWeight, FaImage, FaWallet } from "react-icons/fa";
 
 export default function FarmerListCrop() {
   const token = localStorage.getItem("token");
@@ -106,7 +106,7 @@ export default function FarmerListCrop() {
                     
                     <div className="crop-details">
                       <div className="d-flex justify-content-between py-2 border-bottom">
-                        <span><FaWeight className="me-2 text-secondary" />Cost</span>
+                        <span><FaWallet className="me-2 text-secondary" />Cost</span>
                         <span className="fw-semibold">{crop.cost}</span>
                       </div>
                       <div className="d-flex justify-content-between py-2 border-bottom">
