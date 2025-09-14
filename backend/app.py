@@ -281,7 +281,7 @@ def get_farmer_orders(farmer_id):
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
         cursor.execute("""
-            SELECT o.id, u.name as buyer_name, u.number as buyer_number, c.crop_type, 
+            SELECT o.id, u.name as buyer_name, u.address as buyer_address, u.number as buyer_number, c.crop_type, 
                    o.quantity, o.status, o.created_at
             FROM orders o
             JOIN crops c ON o.crop_id = c.id

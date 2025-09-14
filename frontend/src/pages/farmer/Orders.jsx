@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { FaCheck, FaSeedling, FaShoppingBag, FaTimes, FaTruck, FaUser } from "react-icons/fa";
+import Navbar from "../../components/Navbar";
 import { useAuth } from "../../context/AuthContext";
 import API from "../../services/api";
-import Navbar from "../../components/Navbar";
-import { FaCheck, FaTimes, FaTruck, FaShoppingBag, FaUser, FaPhone, FaSeedling, FaWeight } from "react-icons/fa";
 
 export default function FarmerOrders() {
   const { user, loading: authLoading } = useAuth();
@@ -25,6 +25,7 @@ export default function FarmerOrders() {
 
         const res = await API.get(`/farmers/orders/${farmerId}`);
         setOrders(res.data);
+        
       } catch (err) {
         console.error(err);
         setError("Failed to fetch orders. Check server and CORS.");
@@ -124,6 +125,9 @@ export default function FarmerOrders() {
 
                     <h6 className="text-primary mb-2">Order Date</h6>
                     <p>{new Date(order.created_at).toLocaleString()}</p>
+
+                    <h6 className="text-primary mb-2"> Buyer </h6>
+                    <p> <strong>Address:  </strong>  {order.buyer_address} </p>
                   </div>
 
                   <div className="card-footer bg-transparent border-0 pb-3">
