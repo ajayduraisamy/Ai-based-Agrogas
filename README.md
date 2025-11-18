@@ -48,7 +48,7 @@ Environment Management: .env file for secrets
 
 🔹 Getting Started
 Clone the Repository
-git clone https://github.com/yourusername/AgroGas-Connect.git
+git clone https://github.com/ajayduraisamy/Ai-based-Agrogas.git
 cd AgroGas-Connect
 
 Backend Setup (Flask)
